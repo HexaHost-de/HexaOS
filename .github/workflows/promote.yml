@@ -1,0 +1,38 @@
+name: promote
+# Befördert das aktuelle "testing"-Image auf "stable".
+# Manuell starten, frühestens sieben Tage nach dem Build und nach der Checkliste.
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: "Optional: sha256-Digest eines bestimmten testing-Builds (leer = aktuelles testing)"
+        required: false
+        default: ""
+
+jobs:
+  promote:
+    name: testing → stable
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - hexaos
+          - hexaos-nvidia
+    env:
+      REPO: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+    steps:
+      - name: Bei ghcr.io anmelden
+        run: echo "${{ github.token }}" | skopeo login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Tag umsetzen (Digest bleibt gleich, Signatur bleibt gültig)
+        env:
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          set -euo pipefail
+          repo="${REPO,,}"
+          if [ -n "$DIGEST" ]; then src="$repo@$DIGEST"; else src="$repo:testing"; fi
+          skopeo copy --all --preserve-digests "docker://$src" "docker://$repo:stable"
+          skopeo inspect --format '{{.Digest}}' "docker://$repo:stable"

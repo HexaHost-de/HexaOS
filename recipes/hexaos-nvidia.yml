@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# Wird veröffentlicht als ghcr.io/hexahost-de/hexaos-nvidia
+name: hexaos-nvidia
+description: HexaOS für NVIDIA ab RTX 2000 (offene Kernelmodule), auf Basis von Bazzite.
+
+base-image: ghcr.io/ublue-os/bazzite-nvidia-open
+# Fedora-Version fest gepinnt, Wechsel auf die nächste Version bewusst nach deren Release.
+image-version: stable-45
+
+# Builds auf main landen nur unter "testing". "stable" wird per promote.yml befördert.
+alt-tags:
+  - testing
+
+modules:
+  - from-file: common.yml
