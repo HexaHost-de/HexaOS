@@ -1,0 +1,6 @@
+# Privater Signaturschlüssel gehört nur in die Repository-Secrets
+cosign.key
+cosign.private
+/Containerfile
+*.iso
+*.iso-CHECKSUM

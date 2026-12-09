@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
+# Gemeinsame Module für alle HexaOS-Varianten.
+# Pakete, Flatpaks, Dienste und Branding kommen hier hinzu, nicht in die Varianten-Recipes.
+modules:
+  - type: files
+    files:
+      - source: system
+        destination: / # kopiert files/system/* ins Image
+
+  - type: signing # Signatur-Policy und öffentlichen Schlüssel ins Image legen
